@@ -580,10 +580,13 @@ rex.action {
 
 -- Opens a tab running a fish command and keeps a fish shell open once it
 -- exits. Job control is on so Rex sees the command as the foreground program.
+-- The app ignores a switch to a window it hasn't heard of yet, and the API
+-- doesn't say when it has, so the switch waits a moment.
 local function open_tab_running(ctx, dir, fish_command)
   local window = in_session('new_window', {
     layout = terminal(dir, shell_command(fish_command)),
   })
+  run { 'sleep', '0.2' }
   select_session(ctx.session_id, window.window_id)
 end
 
