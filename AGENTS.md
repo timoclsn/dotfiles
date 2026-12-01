@@ -30,7 +30,7 @@ zsh is the login shell and what agents and scripts use. fish is the interactive 
 
 ## Homebrew
 
-`homebrew/Brewfile` lists only packages installed on purpose, grouped by topic with comments. Edit it by hand; never re-dump it. `scripts/update-tools` reports drift without changing anything.
+`homebrew/Brewfile` lists only packages installed on purpose, grouped by topic with comments. Edit it by hand; never re-dump it. `scripts/update-tools` is a full updater, not a dry run: it upgrades Homebrew, Claude Code, Bun, pnpm, global npm packages and Neovim tools. Only its Brewfile section just reports drift. For a read-only check use `brew bundle check --verbose --no-upgrade --file=homebrew/Brewfile` and `brew bundle cleanup --tap --formula --cask --file=homebrew/Brewfile`.
 
 - `brew bundle cleanup` and `dump` need `--tap --formula --cask`. Without them they also check Go and uv packages, which fails on mise shims that have no global version.
 - Untrusted third-party taps make `check`, `cleanup` and `dump` silently skip packages or fail with "untrusted tap". Declare trust in the Brewfile (see its header), never via `brew trust`, and trust single packages rather than whole taps.
