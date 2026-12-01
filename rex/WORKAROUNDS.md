@@ -5,7 +5,10 @@ Rex release notes now and then (the `superlogical` MCP has `list_changelog` /
 `search_changelog`, and `search_feedback` shows what the team accepted). When a
 release covers one, delete the workaround and its note here.
 
-Last checked: 2026-11-27 against Mac preview.37 (embedded server preview.25; no newer Server & CLI post than preview.25). Nothing droppable.
+Last checked: 2026-12-01 against Mac preview.38 and Server & CLI preview.26 (both 2026-11-30). Nothing droppable.
+Mac preview.38: nothing on our list (round-dot pairing QR codes, less GPU for the workspace window and quick terminal, smoother sidebar collapse, launch crash fix; embedded server stays preview.25, so the Server & CLI preview.26 changes need a separate server update). Server & CLI preview.26: nothing on our list. New: `rex open` (links and files on the Mac, usable as `$BROWSER`, same job as `rex -C <mac> do client.url.open`), `rex forward ssh-agent`, `resume.trust` with `detect = true`, `--env NAME[=VALUE]` for `rex run/split/new/session new/window new`, resume rules for Pi/Gemini/Copilot/Crush, resumed programs start after the shell's prompt hooks (direnv works), Ctrl-Z fix for programs started with `rex run` (neovim, Claude Code), `idempotency_key` on `session.create/new_window/new_split/new_layer/new_block`.
+Near misses: `--env` is a CLI flag, our `PATH` rebuild is for `rex.exec` in Lua, so it stays. `idempotency_key` would only matter if we retried session creation. New feedback worth watching for `open_tab_running` and the `rex.client.queue` switches: "App doesn't display focus changes made by server-side Lua actions" (**active**) and "New windows from session.new_window and rex window new don't take focus in the app" (**deferred**). New and **active**: "Option to number tabs from 0 (like tmux base-index 0)", "rex.ui.pick: accept an item with a single key" (not about a second action), "Support for something like tmux Formats". All other statuses unchanged from 2026-11-27.
+Earlier (2026-11-27): Mac preview.37 and Server & CLI preview.25, nothing droppable.
 Mac preview.36 and .37 (2026-11-27): nothing on our list. New: Move Tab to Session (drag, menu, palette; Previous/Next Session actions are bindable), `rex -C <mac> do client.url.open url=…` (set as `$BROWSER` on remote hosts, needs Remote Control), Quick Terminal experiment (a global-shortcut floating panel with one tab; not a tmux-style popup, so `popup()` stays), Scroll by Lines / Scroll by Pages actions (bindable), a setting to turn off Vim motions in list search fields (⌃K deletes to end of line again), closing a tab goes straight to the last-used tab, Move Tab Left/Right default to ⌃⇧↑/⌃⇧↓. Feedback statuses are unchanged from 2026-11-26. Per-session tab numbering ("Consistent tab numbering", "Tab navigation and numbers") is still **active**, so `tab_goto` stays.
 Earlier (2026-11-26, Mac preview.35 and Server & CLI preview.25): nothing droppable. Earlier (2026-11-24, preview.34 and server preview.23) dropped: `last_tab`/`last_session` history and `track_switch` (now `focus_history.reverse`), and `restore-focus.lua` (tested, focus returns after a popup closes).
 `REX_SESSION` is no longer set in new terminals (Server & CLI preview.23); use `REX_BLOCK`, which `-s` accepts as a block ID. Our scripts are switched.
@@ -57,7 +60,7 @@ The `superlogical` MCP's search only matches single keywords. `read_changelog` t
 version only when it is the full string (`0.1.0-preview.27-1853-379536d`); the short
 `0.1.0-preview.27` finds nothing. The message id from `list_changelog` also works.
 
-## Status of upstream requests (as of 2026-11-27, after preview.37)
+## Status of upstream requests (as of 2026-12-01, after Mac preview.38)
 
 | Workaround | Feedback status |
 | --- | --- |
