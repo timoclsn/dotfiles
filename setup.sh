@@ -83,7 +83,6 @@ done
 # Home directory symlinks
 ln -sf "$DOTFILES/aider/.aider.conf.yml" "$HOME/.aider.conf.yml"
 ln -sf "$DOTFILES/zsh/.env" "$HOME/.env"
-ln -sf "$DOTFILES/mcp/mcpservers.json" "$HOME/.mcpservers.json"
 ln -sf "$DOTFILES/ripgrep/.rgignore" "$HOME/.rgignore"
 ln -sf "$DOTFILES/starship/starship.toml" "$HOME/.config/starship.toml"
 ln -sf "$DOTFILES/tmux/tmux.conf" "$HOME/.tmux.conf"
