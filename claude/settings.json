@@ -81,10 +81,10 @@
   "effortLevel": "high",
   "modelSettings": {
     "claude-sonnet-5-5": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     },
     "claude-opus-5-5": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     }
   },
   "promptSuggestionEnabled": false,
