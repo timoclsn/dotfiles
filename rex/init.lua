@@ -29,6 +29,10 @@ local function run(argv, opts)
   return unwrap(rex.exec(argv, opts))
 end
 
+local function trim(text)
+  return (text:gsub('%s+$', ''))
+end
+
 local function terminal(cwd, command)
   return rex.layout.block { flavor = shell, options = { cwd = cwd, command = command } }
 end
@@ -134,18 +138,28 @@ local function create_session(label, dir, prompt, right)
   return session_id
 end
 
--- Whether an app triggered the action. Otherwise it came from elsewhere, such
+-- The app that triggered the action. Otherwise it came from elsewhere, such
 -- as the CLI, which has no app to update.
-local function from_app(ctx)
+local function triggering_app(ctx)
   if not ctx.client_id then
-    return false
+    return nil
   end
   for _, client in ipairs(call('client.list', { kinds = { 'app' } }).clients) do
     if client.client_id == ctx.client_id then
-      return true
+      return client
     end
   end
-  return false
+end
+
+local function from_app(ctx)
+  return triggering_app(ctx) ~= nil
+end
+
+-- Whether that app is on another machine. The app on this Mac connects over a
+-- unix socket, apps elsewhere connect over the network.
+local function from_remote_app(ctx)
+  local app = triggering_app(ctx)
+  return app ~= nil and app.principal.transport ~= 'unix'
 end
 
 -- Worktrees made by the `session` skill are named <repo>-w-<name>. They show
@@ -493,19 +507,38 @@ rex.action {
   end,
 }
 
+local function open_repo_here(dir)
+  if run({ 'gh', 'pr', 'view', '--web' }, { cwd = dir }).ok then
+    return
+  end
+  if not run({ 'gh', 'browse' }, { cwd = dir }).ok then
+    error('No remote origin found', 0)
+  end
+end
+
+local function pr_or_repo_url(dir)
+  for _, command in ipairs { 'pr', 'repo' } do
+    local found = run({ 'gh', command, 'view', '--json', 'url', '--jq', '.url' }, { cwd = dir })
+    if found.ok then
+      return trim(found.stdout)
+    end
+  end
+  error('No remote origin found', 0)
+end
+
 -- Opens the current branch's PR in the browser, or else the repository.
+-- Used from an app on another Mac, the repo and gh login are here but the
+-- browser should be the app's, so the app opens the URL instead.
 rex.action {
   name = 'open_repo',
   title = 'Open Repository in Browser',
   category = 'Git',
   run = function(ctx)
     local dir = repo_dir(ctx)
-    if run({ 'gh', 'pr', 'view', '--web' }, { cwd = dir }).ok then
-      return
+    if not from_remote_app(ctx) then
+      return open_repo_here(dir)
     end
-    if not run({ 'gh', 'browse' }, { cwd = dir }).ok then
-      error('No remote origin found', 0)
-    end
+    rex.client.queue('client.url.open', { url = pr_or_repo_url(dir) })
   end,
 }
 
@@ -722,10 +755,6 @@ rex.action {
     rex.client.queue 'client.update.install'
   end,
 }
-
-local function trim(text)
-  return (text:gsub('%s+$', ''))
-end
 
 -- Shows the changes live next to an agent working in the pane. Only the CLI
 -- can split with a command, the built-in split action can't.
