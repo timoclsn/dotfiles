@@ -376,7 +376,7 @@ local function session_windows(ctx)
   return windows, 1
 end
 
-rex.action {
+host_action {
   name = 'tab_goto',
   title = 'Go to Tab in Session',
   category = 'Tabs',
@@ -398,7 +398,7 @@ local function go_back(filter)
   end
 end
 
-rex.action {
+host_action {
   name = 'last_tab',
   title = 'Go to Last Tab in Session',
   category = 'Tabs',
@@ -415,7 +415,7 @@ rex.action {
   run = sort_sessions,
 }
 
-rex.action {
+host_action {
   name = 'expand_sessions',
   title = 'Expand All Sessions',
   category = 'Sessions',
@@ -427,7 +427,7 @@ rex.action {
 }
 
 -- Session IDs start with their creation time, so the highest one is the newest.
-rex.action {
+host_action {
   name = 'newest_session',
   title = 'Go to Newest Session',
   category = 'Sessions',
@@ -444,7 +444,7 @@ rex.action {
   end,
 }
 
-rex.action {
+host_action {
   name = 'last_session',
   title = 'Go to Last Session',
   category = 'Sessions',
