@@ -66,6 +66,12 @@ for claude_dir in "$HOME/.claude" "$HOME/.claude-personal"; do
   link "$DOTFILES/ai/skills" "$claude_dir/skills"
 done
 
+# git: identity per directory, see the includeIf rules in git/gitconfig
+link "$DOTFILES/git/gitconfig" "$HOME/.gitconfig"
+for name in personal steuerbot taxfix; do
+  link "$DOTFILES/git/gitconfig-$name" "$HOME/.gitconfig-$name"
+done
+
 # Home directory symlinks
 link "$DOTFILES/aider/.aider.conf.yml" "$HOME/.aider.conf.yml"
 # Gitignored and per machine: only linked once it has been created here

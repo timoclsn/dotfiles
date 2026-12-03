@@ -1,0 +1,28 @@
+[user]
+	name = Timo Clasen
+	email = goebeltimo@gmail.com
+[core]
+	editor = nvim
+	pager = delta
+[pull]
+	rebase = true
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+[merge]
+	conflictStyle = zdiff3
+[includeIf "gitdir/i:~/Developer/personal/"]
+	path = ~/.gitconfig-personal
+[includeIf "gitdir/i:~/Developer/steuerbot/"]
+        path = ~/.gitconfig-steuerbot
+[includeIf "gitdir/i:~/Developer/taxfix/"]
+        path = ~/.gitconfig-taxfix
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
