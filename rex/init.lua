@@ -29,6 +29,60 @@ local function run(argv, opts)
   return unwrap(rex.exec(argv, opts))
 end
 
+-- rex.exec, and so every program an action starts, runs on the Mac where the
+-- key was pressed. When Rex is used from another Mac, the project's files, git
+-- and gh are on the server holding the pane, so that server runs the action
+-- itself and the app on this Mac only receives what it asked for.
+local function run_on_server(server, ctx, name, args)
+  local pane = ctx.server == server
+  local result = unwrap(rex.server(server).call('client.action', {
+    action = name,
+    args = next(args) and args or nil,
+    origin = ctx.origin,
+    session_id = pane and ctx.session_id or nil,
+    block_id = pane and ctx.block_id or nil,
+  }))
+  return result.result
+end
+
+-- Like rex.action, but hands the action to the server that server_of picks.
+-- Without one it runs here.
+local function forwarding_action(def, server_of)
+  local run_here = def.run
+  def.run = function(ctx, args)
+    local server = server_of(ctx)
+    if not server then
+      return run_here(ctx, args)
+    end
+    return run_on_server(server, ctx, def.name, args)
+  end
+  rex.action(def)
+end
+
+-- For actions about the pane they run in.
+local function host_action(def)
+  forwarding_action(def, function(ctx)
+    return ctx.server
+  end)
+end
+
+-- The one other server this Mac knows, if it has exactly one.
+local function only_other_server()
+  local others = rex.servers()
+  if #others == 1 then
+    return others[1]
+  end
+end
+
+-- For actions on the projects of a server, such as the project picker. They are
+-- not about a pane, so without one on another server they use the only other
+-- server, if there is one.
+local function project_action(def)
+  forwarding_action(def, function(ctx)
+    return ctx.server or only_other_server()
+  end)
+end
+
 local function trim(text)
   return (text:gsub('%s+$', ''))
 end
@@ -260,7 +314,7 @@ local function pick_project(title)
 end
 
 -- Without a dir it asks which project to open.
-rex.action {
+project_action {
   name = 'sessionizer',
   title = 'Open Project…',
   category = 'Projects',
@@ -295,7 +349,7 @@ rex.action {
   end,
 }
 
-rex.action {
+project_action {
   name = 'copy_project_path',
   title = 'Copy Project Path…',
   category = 'Projects',
@@ -529,7 +583,7 @@ end
 -- Opens the current branch's PR in the browser, or else the repository.
 -- Used from an app on another Mac, the repo and gh login are here but the
 -- browser should be the app's, so the app opens the URL instead.
-rex.action {
+host_action {
   name = 'open_repo',
   title = 'Open Repository in Browser',
   category = 'Git',
@@ -542,7 +596,7 @@ rex.action {
   end,
 }
 
-rex.action {
+host_action {
   name = 'copy_path',
   title = 'Copy Pane Directory',
   category = 'Panes',
@@ -586,7 +640,7 @@ end
 -- Opens lazygit in a popup. Pressing the key again minimizes the popup and
 -- keeps lazygit running, pressing it once more brings it back. Quitting
 -- lazygit closes the popup.
-rex.action {
+host_action {
   name = 'lazygit',
   title = 'Lazygit',
   category = 'Git',
@@ -623,7 +677,7 @@ local function open_tab_running(ctx, dir, fish_command)
   select_session(ctx.session_id, window.window_id)
 end
 
-rex.action {
+host_action {
   name = 'neovim',
   title = 'Open Neovim in New Tab',
   category = 'Tabs',
@@ -694,7 +748,7 @@ end
 
 -- Lists the files mentioned in the pane, newest first, and opens the picked
 -- one in Neovim in a new tab.
-rex.action {
+host_action {
   name = 'open_mentioned_file',
   title = 'Open File Mentioned in Pane…',
   category = 'Tabs',
@@ -727,7 +781,7 @@ rex.action {
   end,
 }
 
-rex.action {
+host_action {
   name = 'update_tools',
   title = 'Run update-tools in New Tab',
   category = 'Tabs',
@@ -766,7 +820,7 @@ local function watch_diff_in_split(ctx, dir, target)
   end
 end
 
-rex.action {
+host_action {
   name = 'diff',
   title = 'Watch Diff in Split',
   category = 'Git',
@@ -778,7 +832,7 @@ rex.action {
 
 -- Diffs the working tree against where the branch left the PR's base branch,
 -- so it shows everything the PR changes, committed or not.
-rex.action {
+host_action {
   name = 'pr_diff',
   title = 'Watch Diff of Pull Request in Split',
   category = 'Git',
