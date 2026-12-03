@@ -45,42 +45,17 @@ local function run_on_server(server, ctx, name, args)
   return result.result
 end
 
--- Like rex.action, but hands the action to the server that server_of picks.
--- Without one it runs here.
-local function forwarding_action(def, server_of)
+-- Like rex.action, but when the pane is on another server, that server runs
+-- the action. For actions about the pane they run in.
+local function host_action(def)
   local run_here = def.run
   def.run = function(ctx, args)
-    local server = server_of(ctx)
-    if not server then
+    if not ctx.server then
       return run_here(ctx, args)
     end
-    return run_on_server(server, ctx, def.name, args)
+    return run_on_server(ctx.server, ctx, def.name, args)
   end
   rex.action(def)
-end
-
--- For actions about the pane they run in.
-local function host_action(def)
-  forwarding_action(def, function(ctx)
-    return ctx.server
-  end)
-end
-
--- The one other server this Mac knows, if it has exactly one.
-local function only_other_server()
-  local others = rex.servers()
-  if #others == 1 then
-    return others[1]
-  end
-end
-
--- For actions on the projects of a server, such as the project picker. They are
--- not about a pane, so without one on another server they use the only other
--- server, if there is one.
-local function project_action(def)
-  forwarding_action(def, function(ctx)
-    return ctx.server or only_other_server()
-  end)
 end
 
 local function trim(text)
@@ -273,9 +248,8 @@ local project_dirs = {
   { path = home .. '/Library/Mobile Documents/iCloud~md~obsidian/Documents', name = 'personal', icon = 'document' },
 }
 
--- Asks which project to use, from the folders directly inside project_dirs.
--- Returns nil when the person cancels.
-local function pick_project(title)
+-- The projects in the folders directly inside project_dirs, as picker items.
+local function project_items()
   local argv = { 'find' }
   local parents = {}
   for _, project_dir in ipairs(project_dirs) do
@@ -306,6 +280,29 @@ local function pick_project(title)
   table.sort(items, function(a, b)
     return a.title:lower() < b.title:lower()
   end)
+  return items
+end
+
+rex.action {
+  name = 'project_items',
+  title = 'List Projects',
+  category = 'Projects',
+  run = function()
+    return { items = project_items() }
+  end,
+}
+
+-- Asks which project to use. The projects are the ones on the server holding
+-- the pane, but the question is asked here: a forwarded action may take no
+-- longer than 10 seconds, and a person takes longer to choose.
+-- Returns nil when the person cancels.
+local function pick_project(ctx, title)
+  local items
+  if ctx.server then
+    items = run_on_server(ctx.server, ctx, 'project_items', {}).items
+  else
+    items = project_items()
+  end
   local dir, why = rex.ui.pick { title = title, placeholder = 'Filter projects', items = items }
   if dir == nil and why ~= 'cancelled' then
     error("Can't ask for a project: " .. why, 0)
@@ -314,7 +311,7 @@ local function pick_project(title)
 end
 
 -- Without a dir it asks which project to open.
-project_action {
+rex.action {
   name = 'sessionizer',
   title = 'Open Project…',
   category = 'Projects',
@@ -324,10 +321,14 @@ project_action {
     if args.detach and not args.dir then
       error('detach needs a dir, there is no one to ask', 0)
     end
-    args.dir = args.dir or pick_project 'Open project'
-    if args.dir then
-      return open_project(ctx, args)
+    args.dir = args.dir or pick_project(ctx, 'Open project')
+    if not args.dir then
+      return
     end
+    if ctx.server then
+      return run_on_server(ctx.server, ctx, 'sessionizer', args)
+    end
+    return open_project(ctx, args)
   end,
 }
 
@@ -349,13 +350,13 @@ rex.action {
   end,
 }
 
-project_action {
+rex.action {
   name = 'copy_project_path',
   title = 'Copy Project Path…',
   category = 'Projects',
   keywords = 'project path copy',
-  run = function()
-    local dir = pick_project 'Copy project path'
+  run = function(ctx)
+    local dir = pick_project(ctx, 'Copy project path')
     if dir then
       run({ 'pbcopy' }, { stdin = tilde(dir) })
     end
