@@ -74,7 +74,9 @@ brew "btop"
 brew "fastfetch"
 brew "mole"
 
-# iOS Simulator automation. The idb CLI itself is a uv tool: `uv tool install fb-idb`
+# iOS Simulator automation. The idb CLI itself is a uv tool: `uv tool install fb-idb`.
+# Builds from source, so it needs the full Xcode.app (not just the Command Line Tools);
+# until that is installed, `brew bundle` and setup.sh report it as missing.
 brew "meta/fb/idb-companion", trusted: true
 
 # Apps and CLIs installed as casks

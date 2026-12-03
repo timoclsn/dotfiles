@@ -4,13 +4,13 @@ My macOS development environment, themed with Tokyo Night.
 
 ## Install
 
-Install [Homebrew](https://brew.sh) first, clone to `~/Developer/personal/dotfiles` (`setup.sh` expects that path) and run:
+Install [Homebrew](https://brew.sh) first, clone to `~/Developer/personal/dotfiles` (other configs expect that path) and run:
 
 ```sh
 ./setup.sh
 ```
 
-It symlinks the configs into `~/.config/` and `~/`, links the scripts into `~/.local/bin/`, and installs the missing Homebrew packages from `homebrew/Brewfile` (skipped when `brew` isn't installed). Run it again after adding a config.
+It symlinks the configs into `~/.config/` and `~/`, links the scripts into `~/.local/bin/`, installs the missing Homebrew packages from `homebrew/Brewfile`, and does the first-time setup of the tmux plugins (TPM), Neovim (plugins and Mason tools) and mise. An existing real file or directory in the way is moved aside to `<name>.backup.<timestamp>`. It lists what failed at the end and exits non-zero. Run it again after adding a config.
 
 ## What's in here
 
