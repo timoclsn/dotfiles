@@ -53,6 +53,7 @@
 - When a function takes 3 or more arguments, accept a single object argument instead of positional params.
 - Use early returns, avoid nested "if" and avoid "else" if possible.
 - Don't test what the type system already guarantees.
+- Don't write tests or assertions that can pass vacuously (empty lists, unreachable branches). Make sure the test can actually fail.
 
 ## React
 
