@@ -2,6 +2,13 @@
 # scripts run (`zsh -ic`). It needs the environment, PATH and the aliases and
 # functions those callers use. Anything for typing at a prompt lives in fish.
 
+# A pane that Rex starts on another Mac's server gets the login shell (zsh), since
+# the startup command setting only covers the local server. Hand it over to fish.
+# `zsh -ic '<command>'` (agents, scripts) has an execution string and stays in zsh.
+if [[ -o interactive && -t 0 && -n $REX_BLOCK && -z $ZSH_EXECUTION_STRING ]] && [[ -x /opt/homebrew/bin/fish ]]; then
+  exec /opt/homebrew/bin/fish
+fi
+
 # Keep PATH entries unique automatically
 typeset -U path PATH
 
