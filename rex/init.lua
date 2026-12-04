@@ -123,11 +123,6 @@ local function shell_command(command)
   return { 'fish', '-ic', 'status job-control full; ' .. command .. '; exec fish' }
 end
 
--- The app tracks which session and tab it shows itself, so ask it to switch.
-local function select_session(session_id, window_id)
-  rex.client.queue('session.select', { session_id = session_id, window_id = window_id })
-end
-
 local function find_session(label)
   for _, session in ipairs(call('session.list', {}).sessions or {}) do
     if session.label == label then
@@ -191,6 +186,22 @@ local function from_remote_app(ctx)
   return app ~= nil and app.principal.transport ~= 'unix'
 end
 
+-- Asks the app that triggered the action to do one of its own actions. A
+-- server that runs the action for an app on another Mac can't use the queue:
+-- what it queues never arrives. It asks that app directly.
+local function tell_app(ctx, name, args)
+  if from_remote_app(ctx) then
+    call('client.perform', { client_id = ctx.client_id, action = name, args = args })
+    return
+  end
+  rex.client.queue(name, args)
+end
+
+-- The app tracks which session and tab it shows itself, so ask it to switch.
+local function select_session(ctx, session_id, window_id)
+  tell_app(ctx, 'session.select', { session_id = session_id, window_id = window_id })
+end
+
 -- Worktrees made by the `session` skill are named <repo>-w-<name>. They show
 -- up as "<repo> <branch icon> <name>". The `session_label` action exposes this
 -- mapping, so scripts like worktree-remove.ts never duplicate it.
@@ -236,7 +247,7 @@ local function open_project(ctx, args)
   if args.detach then
     return { session = label }
   end
-  select_session(session_id)
+  select_session(ctx, session_id)
 end
 
 -- The folders that hold projects, with the name and icon shown for each project.
@@ -384,17 +395,17 @@ host_action {
   run = function(ctx, args)
     local window = session_windows(ctx)[args.index]
     if window then
-      select_session(ctx.session_id, window.window_id)
+      select_session(ctx, ctx.session_id, window.window_id)
     end
   end,
 }
 
 -- The server keeps the focus history, including clicks and closed tabs. It moves
 -- focus itself, the app only has to show the place it went back to.
-local function go_back(filter)
+local function go_back(ctx, filter)
   local place = call('focus_history.reverse', filter)
   if place.reversed then
-    select_session(place.session_id, place.window_id)
+    select_session(ctx, place.session_id, place.window_id)
   end
 end
 
@@ -404,7 +415,7 @@ host_action {
   category = 'Tabs',
   run = function(ctx)
     local windows, active = session_windows(ctx)
-    go_back { session_id = ctx.session_id, not_window_id = windows[active].window_id }
+    go_back(ctx, { session_id = ctx.session_id, not_window_id = windows[active].window_id })
   end,
 }
 
@@ -419,9 +430,9 @@ host_action {
   name = 'expand_sessions',
   title = 'Expand All Sessions',
   category = 'Sessions',
-  run = function()
+  run = function(ctx)
     for _, session in ipairs(call('session.list', {}).sessions) do
-      rex.client.queue('session.expand', { session_id = session.session_id })
+      tell_app(ctx, 'session.expand', { session_id = session.session_id })
     end
   end,
 }
@@ -439,7 +450,7 @@ host_action {
       end
     end
     if newest.session_id ~= ctx.session_id then
-      select_session(newest.session_id)
+      select_session(ctx, newest.session_id)
     end
   end,
 }
@@ -449,7 +460,7 @@ host_action {
   title = 'Go to Last Session',
   category = 'Sessions',
   run = function(ctx)
-    go_back { not_session_id = ctx.session_id }
+    go_back(ctx, { not_session_id = ctx.session_id })
   end,
 }
 
@@ -582,8 +593,8 @@ local function pr_or_repo_url(dir)
 end
 
 -- Opens the current branch's PR in the browser, or else the repository.
--- Used from an app on another Mac, the repo and gh login are here but the
--- browser should be the app's, so the app opens the URL instead.
+-- For an app on another Mac the repo and gh login are here but the browser is
+-- the app's, so the app opens the URL instead.
 host_action {
   name = 'open_repo',
   title = 'Open Repository in Browser',
@@ -593,7 +604,7 @@ host_action {
     if not from_remote_app(ctx) then
       return open_repo_here(dir)
     end
-    rex.client.queue('client.url.open', { url = pr_or_repo_url(dir) })
+    tell_app(ctx, 'client.url.open', { url = pr_or_repo_url(dir) })
   end,
 }
 
@@ -675,7 +686,7 @@ local function open_tab_running(ctx, dir, fish_command)
     layout = terminal(dir, shell_command(fish_command)),
   })
   run { 'sleep', '0.2' }
-  select_session(ctx.session_id, window.window_id)
+  select_session(ctx, ctx.session_id, window.window_id)
 end
 
 host_action {
