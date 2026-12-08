@@ -117,8 +117,10 @@ abbr -a i fastfetch
 # =============================================================================
 alias cc 'claude --model claude-opus-5-5 --effort medium'
 alias ccw 'cc --worktree'
+alias ccc 'cc --continue'
 alias ccs 'cc --model claude-sonnet-5-5 --effort medium'
 alias ccsw 'ccs --worktree'
+alias ccsc 'ccs --continue'
 alias cch 'cc --model claude-haiku-5-5 --effort medium'
 alias cchw 'cch --worktree'
 alias r run_npm_script
