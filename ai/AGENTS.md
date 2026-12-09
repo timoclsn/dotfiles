@@ -2,7 +2,7 @@
 
 - Apply these rules to new code you write, and to existing code only where the task already requires you to change it. Don't make unrelated changes — in particular, don't "fix" existing code just to satisfy these rules (e.g. rewriting a React default import in a file you're editing for another reason). Keep diffs minimal.
 - Always make your solutions accessible.
-- When done with a task, review the modules you touched: check whether the new code landed in the right place and whether names/scope still make sense. Flag larger refactors rather than doing them inline.
+- Flag larger refactors instead of doing them inline.
 - When a step doesn't need my input, keep going. Put status notes in the same message as your next action.
 - Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.
 
@@ -74,7 +74,7 @@
 ## Rex
 
 - I mostly work in Rex now. If `$REX_BLOCK` is set, you're in Rex; use the `rex` CLI (see the `rex` skill) instead of tmux.
-- A pane ID like `block:01a1881f-320f-7dcf-86ff-1c20c4cf470d` refers to a Rex pane (a "block"). Sessions are `session:<uuid>`. In Rex terms a tab is a window and a pane is a block.
+- `block:<uuid>` is a Rex pane, `session:<uuid>` a session. In Rex a tab is a window and a pane is a block.
 - Use `rex capture -b <block> --trim` to read a pane's content before sending input with `rex send` / `rex send-key`.
 
 ## Tmux
@@ -117,15 +117,6 @@
 
 ## Notifications
 
-- When I ask you to "ping me", "notify me", "let me know", or similar, send BOTH a local notification and a push to my phone.
-- Local: use `terminal-notifier -title "<title>" -message "<message>"`.
-- Phone: use Pushover via curl to the REST API. Credentials live in `$PUSHOVER_TOKEN` and `$PUSHOVER_USER`:
-  ```sh
-  curl -s \
-    --form-string "token=$PUSHOVER_TOKEN" \
-    --form-string "user=$PUSHOVER_USER" \
-    --form-string "title=<title>" \
-    --form-string "message=<message>" \
-    https://api.pushover.net/1/messages.json
-  ```
-- Always send both unless I explicitly say "local only" or "phone only".
+- When I ask you to "ping me", "notify me", "let me know", or similar, send BOTH a local notification and a push to my phone, unless I say "local only" or "phone only".
+- Local: `terminal-notifier`.
+- Phone: Pushover REST API via curl, with `--form-string` for values. Credentials live in `$PUSHOVER_TOKEN` and `$PUSHOVER_USER`.
