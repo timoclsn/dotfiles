@@ -52,7 +52,6 @@ vim.o.scrolloff = 8
 vim.o.splitright = true
 vim.o.splitbelow = true
 vim.o.switchbuf = 'useopen,usetab'
-vim.g.netrw_banner = 0
 
 -- ============================================================================
 -- File & Backup Management

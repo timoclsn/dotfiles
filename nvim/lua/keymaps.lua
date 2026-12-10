@@ -1,7 +1,10 @@
 -- ============================================================================
 -- Search & Highlighting
 -- ============================================================================
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace 'nvim.multicursor', 0, -1)
+end, { desc = 'Clear search highlight and multicursors' })
 vim.keymap.set('n', 'n', 'nzzzv', { desc = 'Next Search Result Centered' })
 vim.keymap.set('n', 'N', 'Nzzzv', { desc = 'Previous Search Result Centered' })
 
@@ -221,4 +224,3 @@ vim.keymap.set('n', '<leader>yc', function()
   vim.cmd 'normal gcc'
   vim.cmd 'normal! ^'
 end, { desc = '[y]ank [c] - revert duplicate and comment line' })
-
