@@ -41,6 +41,17 @@ update_bun() {
   bun upgrade
 }
 
+# gemini-api has no self-update, so rerun its installer. The installer prefers
+# /usr/local/bin when writable; pin it to where the binary already lives.
+# The skill ships inside the binary: reinstalling it keeps ai/skills/gemini-api-cli
+# (via the ~/.claude/skills link) in step with the installed version.
+update_gemini_api() {
+  echo "Updating gemini-api…"
+  curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh |
+    GEMINI_INSTALL_DIR="$HOME/.local/bin" bash
+  "$HOME/.local/bin/gemini-api" install-skill --agent claude-code --global
+}
+
 update_npm_packages() {
   echo "Updating global npm packages (${#PACKAGES[@]} total)…"
   npm i -g "${PACKAGES[@]}"
@@ -87,7 +98,7 @@ update_neovim() {
 
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
-background_groups=(claude opencode pnpm bun npm_packages)
+background_groups=(claude opencode pnpm bun gemini_api npm_packages)
 pids=()
 
 # These groups run in the background with their output buffered in a log file,
