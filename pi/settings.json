@@ -1,9 +1,9 @@
 {
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "defaultProvider": "google",
   "defaultModel": "gemini-4-neon",
-  "defaultThinkingLevel": "xhigh",
+  "defaultThinkingLevel": "high",
   "enabledModels": [
     "google/gemini-4-carbon",
     "google/gemini-4-neon",
