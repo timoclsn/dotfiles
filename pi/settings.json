@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.0",
   "theme": "dark",
   "defaultProvider": "google",
   "defaultModel": "gemini-4-neon",
