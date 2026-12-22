@@ -115,10 +115,10 @@ abbr -a i fastfetch
 # Aliases (for shortcuts that scripts type into a pane, like `cc` from the
 # sessionizers, or that point at a function in functions/)
 # =============================================================================
-alias cc 'claude --model claude-opus-5-5 --effort medium'
+alias cc 'claude --model claude-opus-5-6 --effort medium'
 alias ccw 'cc --worktree'
 alias ccc 'cc --continue'
-alias ccs 'cc --model claude-sonnet-5-5 --effort medium'
+alias ccs 'cc --model claude-sonnet-5-6 --effort medium'
 alias ccsw 'ccs --worktree'
 alias ccsc 'ccs --continue'
 alias cch 'cc --model claude-haiku-5-5 --effort medium'
