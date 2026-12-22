@@ -8,9 +8,7 @@
     "pr": ""
   },
   "permissions": {
-    "allow": [
-      "mcp__claude_ai_Snowflake__sql_exec_tool"
-    ],
+    "allow": ["mcp__claude_ai_Snowflake__sql_exec_tool"],
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
@@ -79,14 +77,6 @@
   "feedbackDrafts": "notify",
   "spinnerTipsEnabled": false,
   "effortLevel": "high",
-  "modelSettings": {
-    "claude-sonnet-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-opus-5-5": {
-      "autoCompactWindow": "auto"
-    }
-  },
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
   "pluginConfigs": {},
