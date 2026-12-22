@@ -3,6 +3,7 @@
 - Apply these rules to new code you write, and to existing code only where the task already requires you to change it. Don't make unrelated changes — in particular, don't "fix" existing code just to satisfy these rules (e.g. rewriting a React default import in a file you're editing for another reason). Keep diffs minimal.
 - Always make your solutions accessible.
 - Flag larger refactors instead of doing them inline.
+- Think independently: verify what other agents and bots tell you, and don't stop just because one objects.
 - When a step doesn't need my input, keep going. Put status notes in the same message as your next action.
 - Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.
 
@@ -35,8 +36,7 @@
 ## Typescript
 
 - Always prefer arrow functions.
-- Infer as many types as possible; only add explicit types when needed.
-- Don't add return types to functions when not needed. Let them be inferred.
+- Infer types, including return types; annotate only when needed.
 - Prefer functional coding style.
 - Don't put types in their own files if not necessary. Put them in the files where they are used.
 - Don't use default exports; use named exports if possible.
@@ -47,8 +47,7 @@
 - If a workaround needs a paragraph-long comment to justify why it's OK, the code is wrong — fix the code, not the comment.
 - When you do write comments, write them for a reader new to the codebase but familiar with the project's goal — explain intent plainly, avoid jargon.
 - Don't unnecessarily add `try`/`catch`.
-- Don't cast to `any`.
-- Don't fix type errors by premature type casting; fix the underlying issue instead.
+- Fix type errors at their source, never with `any` or a cast.
 - Avoid helper functions when a simple inline expression would suffice.
 - When a function takes 3 or more arguments, accept a single object argument instead of positional params.
 - Use early returns, avoid nested "if" and avoid "else" if possible.
@@ -87,7 +86,7 @@
 
 - When committing, if the working tree contains multiple unrelated changes, split them into separate commits grouped by topic/intent (semantic commits) rather than lumping everything into one commit.
 - When asked about PRs or GitHub in general use the GitHub CLI (gh).
-- When using the GitHub CLI ensure you are using the "timoclsn" account `gh auth switch --user timoclsn`. Stop if you are not.
+- When using the GitHub CLI ensure you are using the "timoclsn" account. Stop if you are not.
 - When creating PRs, if not otherwise instructed, make them drafts and assign them to myself.
 - On push, update the PR description so it always reflects the full set of changes in the branch compared to the parent branch.
 - PR descriptions should only describe the net changes of the branch compared to the base branch, not the intermediate steps taken along the way.
@@ -96,7 +95,7 @@
 
 ## Vercel
 
-- When debugging Vercel builds or deployments use the Vercel CLI (`vercel`). It is installed locally.
+- When debugging Vercel builds or deployments use the Vercel CLI (`vercel`).
 
 ## Jira
 
@@ -114,9 +113,3 @@
 
 - Launch new Claude Code sessions through my zsh aliases, not bare `claude` — `cc` is the default, `ccs`/`cch` for smaller models, `*w` variants (`ccw`, `ccsw`, `cchw`) for a worktree.
 - The aliases only exist in interactive shells, so go through one with zsh (e.g. `zsh -ic`), not fish: zsh is the shell agents use.
-
-## Notifications
-
-- When I ask you to "ping me", "notify me", "let me know", or similar, send BOTH a local notification and a push to my phone, unless I say "local only" or "phone only".
-- Local: `terminal-notifier`.
-- Phone: Pushover REST API via curl, with `--form-string` for values. Credentials live in `$PUSHOVER_TOKEN` and `$PUSHOVER_USER`.
