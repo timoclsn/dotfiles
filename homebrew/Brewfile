@@ -80,6 +80,7 @@ brew "mole"
 brew "meta/fb/idb-companion", trusted: true
 
 # Apps and CLIs installed as casks
+cask "blender"
 cask "scroll-reverser"
 cask "wezterm"
 cask "1password-cli"
